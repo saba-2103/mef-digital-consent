@@ -1,0 +1,328 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MEF Consent Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+/* Anaira Design System v2.0.0 tokens (from Figma: Colors, Field). Card radius and status colours follow the DS colour page. */
+:root{color-scheme:light;
+--bg:#fff;--bg-subtle:#fafafa;--bg-muted:#f5f5f5;--bg-input:#fff;
+--fg:#0a0a0a;--fg2:#404040;--fg-muted:#737373;
+--border:#e5e5e5;--border-strong:#d4d4d4;
+--primary:#2563eb;--primary-hover:#1d4ed8;--brand:#1e40af;--brand-subtle:#dbeafe;
+--danger:#b91c1c;--danger-bg:#fef2f2;--danger-border:#fecaca;
+--warn-bg:#fffbeb;--warn-border:#fde68a;--warn-fg:#92400e;
+--ok-bg:#f0fdf4;--ok-fg:#15803d;
+--halo:#bfdbfe;--r:8px;--r-sm:6px;--r-card:8px;--shadow:0 1px 2px #0000000d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg-subtle);color:var(--fg);font:14px/20px Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+a.brand{display:block}
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--border);padding-block:10px;padding-top:max(10px,env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px;height:auto}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--bg);color:var(--fg);cursor:pointer}.icon-btn:hover{background:var(--bg-muted)}
+.brand{font-weight:600;font-size:17px;color:var(--brand);margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--primary);color:#fff}
+.link{background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;cursor:pointer}
+.link.danger{color:var(--danger)}
+main{max-width:1120px;margin:0 auto;padding-block:24px 0;}@media(min-width:1024px){main{padding-top:32px}.gut{padding-left:64px;padding-right:64px}}main{display:flex;flex-direction:column;flex:1;width:100%}
+body{display:flex;flex-direction:column;min-height:100svh}
+main>*{flex:1;display:flex;flex-direction:column;width:100%}
+.layout>div:last-child{display:flex;flex-direction:column}
+form#f{margin:0;flex:1;display:flex;flex-direction:column}
+.actions{margin-top:auto!important}
+html,body{overscroll-behavior:none}
+.narrow{max-width:520px;margin:0 auto}
+h1{font-size:24px;line-height:28px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}@media(min-width:1024px){h1{font-size:30px;line-height:30px}}
+h2{font-size:18px;line-height:28px;font-weight:600;margin:0 0 4px}
+h3{font-size:16px;line-height:24px;font-weight:600;margin:0 0 8px}
+p{margin:0 0 12px;font-size:16px;line-height:24px}.muted{color:var(--fg-muted)}.sm,p.sm{font-size:14px;line-height:20px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 20px;border-radius:var(--r);border:1px solid var(--border-strong);background:var(--bg);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--bg-muted)}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}.btn.pri:hover{background:var(--primary-hover)}
+.btn.block{width:100%}
+.actions{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:8px;position:sticky;bottom:0;z-index:10;background:var(--bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 100vmax var(--bg),0 -1px 0 100vmax var(--border);clip-path:inset(-1px -100vmax 0 -100vmax)}
+dialog .actions{position:static;box-shadow:none;clip-path:none;padding:0}
+.actions .btn{min-width:140px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* Field */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field>label,.lbl,legend{font-weight:500;font-size:14px;padding:0}
+.hint{font-size:14px;color:var(--fg-muted);margin-top:-2px}
+.opt{font-weight:400;color:var(--fg-muted)}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--bg-input);box-shadow:var(--shadow);font-size:16px}
+textarea{min-height:88px;resize:vertical}
+input[type=text],input[type=email],select{height:40px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--halo)}
+/* ADS Select & Combobox + Menu */
+.dsel{position:relative}
+.dsel-t{width:100%;height:40px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--bg-input);box-shadow:var(--shadow);cursor:pointer;text-align:left;font-size:16px}
+.dsel-t span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsel-t span.ph{color:var(--fg-muted)}
+.dsel-t svg{flex:none;color:#525252;transition:transform .15s}
+.dsel-t[aria-expanded=true] svg{transform:rotate(180deg)}
+.dsel-t:focus-visible,.dsel-t[aria-expanded=true]{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--halo)}
+.dsel-m{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;max-height:280px;overflow-y:auto}
+.dsel-m li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:14px;line-height:20px}
+.dsel-m li:hover{background:var(--bg-muted)}
+.dsel-m li:focus{outline:none;background:var(--bg-muted);box-shadow:inset 0 0 0 2px var(--halo)}
+.dsel-m li[aria-selected=true]{background:var(--border);font-weight:500}
+[aria-invalid=true]{border-color:var(--danger)!important}
+.err{color:var(--danger);font-size:14px}
+.affix{display:flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--bg-input);padding-left:12px}
+.affix input{border:0;box-shadow:none}
+.affix:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--halo)}
+.dob{display:grid;grid-template-columns:72px 72px 96px;gap:12px}
+.dob label{font-size:14px;color:var(--fg2);display:flex;flex-direction:column;gap:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));column-gap:20px}
+fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+.radios{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:8px}
+.radios.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.radios label,.check{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:32px}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary);margin:0;flex:none}
+.check{align-items:flex-start}.check input{margin-top:2px}
+/* Yes/No question */
+.q{padding:16px 0;border-top:1px solid var(--border)}
+.q:first-child{border-top:0;padding-top:0}
+.q-row{display:grid;gap:8px}.q-row>div:first-child{font-size:16px;line-height:24px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:240px}
+.yn label{border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:8px 12px;display:flex;gap:8px;align-items:center;cursor:pointer;background:var(--bg-input)}
+.yn label:has(input:checked){border-color:var(--primary);background:var(--brand-subtle)}
+.follow{margin-top:12px;padding-left:16px;border-left:2px solid var(--primary)}
+.lender{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lender .btn{min-height:36px;padding:6px 16px;min-width:96px}
+.stem{background:var(--bg-muted);border-radius:var(--r-sm);font-size:16px;line-height:24px;padding:12px 16px;margin:16px 0 0;font-weight:500}
+@media(min-width:720px){.q-row{grid-template-columns:minmax(0,1fr) 240px;align-items:start;column-gap:24px}}
+/* Alerts */
+.alert{border:1px solid;border-radius:var(--r-sm);padding:12px 16px;margin-bottom:16px}
+.alert.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-fg)}
+.alert.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.alert.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok-fg)}
+.alert ul{margin:4px 0 0;padding-left:18px}.alert a{color:inherit}
+/* Summary list */
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 24px;margin:0}
+dt{font-size:14px;line-height:20px;color:var(--fg-muted)}dd{margin:0;font-weight:500;font-size:16px;line-height:24px}
+/* Steps layout */
+.layout{display:grid;gap:24px}
+.steps{list-style:none;margin:0;padding:0;display:none}
+.steps li{display:flex;gap:10px;align-items:center;padding:8px 0;color:var(--fg-muted)}
+.steps li b{width:24px;height:24px;border-radius:50%;border:1px solid var(--border-strong);display:grid;place-items:center;font-size:12px;font-weight:500;flex:none}
+.steps li.cur{color:var(--fg);font-weight:500}.steps li.cur b{background:var(--primary);border-color:var(--primary);color:#fff}
+.steps li.done b{background:var(--brand-subtle);border-color:var(--brand-subtle);color:var(--brand)}
+.bar{display:flex;gap:4px;margin:6px 0 16px}.bar i{flex:1;height:4px;border-radius:2px;background:var(--border)}.bar i.on{background:var(--primary)}
+.mob{display:block}
+@media(min-width:1024px){.layout{grid-template-columns:240px minmax(0,760px)}.steps{display:block;position:sticky;top:76px;align-self:start}.mob{display:none}}
+/* Picker */
+.jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.jcard{text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-card);padding:20px;cursor:pointer;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.jcard:hover{border-color:var(--primary)}
+.jcard .n{font-size:14px;color:var(--brand);font-weight:500}
+.otp{display:flex;gap:8px}.otp input{width:48px;text-align:center;font-size:18px}
+details.sec{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-card);margin-bottom:12px}
+details.sec summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;font-weight:600}
+details.sec .body{padding:0 20px 16px}
+.ans{padding:8px 0;border-top:1px solid var(--border)}.ans:first-child{border-top:0}
+.ans dt{margin-bottom:2px}
+dialog{border:1px solid var(--border);border-radius:var(--r-card);padding:24px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--fg)}
+dialog::backdrop{background:#0006}
+.nom{border:1px solid var(--border);border-radius:var(--r-sm);padding:16px;margin-bottom:12px}
+.nom-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.total{font-weight:500}
+</style>
+
+<header class="top gut">
+  <a href="#" class="brand" id="home" aria-label="Bharti AXA Life, back to the first page"><img src="data:image/png;base64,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" alt="Bharti AXA Life" height="32" style="height:32px;width:auto;display:block"></a>
+  <span class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button></span>
+  <button class="icon-btn" id="help" type="button" aria-label="Need help? Call me back" title="Need help? Call me back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+</header>
+<main class="gut" id="app"></main>
+<dialog id="dlg"><h2 id="dlgT"></h2><p id="dlgB" class="muted"></p><div class="actions"><button class="btn" id="dlgNo" type="button">Cancel</button><button class="btn pri" id="dlgYes" type="button">OK</button></div></dialog>
+
+<script>
+{
+const TODAY=new Date(2026,11,2);
+const J=[
+ {n:1,t:"Main journey",d:"Answer No to every health question and sign.",s:{}},
+ {n:2,t:"Health disclosure",d:"Answer Yes to the smoking question to open its follow-up.",s:{}},
+ {n:3,t:"Marital status mismatch",d:"Choose Single, then add your spouse as nominee: the form warns but still lets you sign.",s:{}},
+ {n:4,t:"Minor nominee",d:"Give a nominee a date of birth under 18: guardian (appointee) fields appear.",s:{}}];
+const BASE={nomCount:1,S03:"lender",S07B:"lender"};
+const CODE="482913",ME=["12","04","1988"],PAN="RECPA2821K";
+const STEPS=[["loan","Loan and cover"],["you","About you"],["nominee","Nominee"],["health","Health"],["choices","Choices"]];
+const REL=["Spouse","Son","Daughter","Father","Mother","Brother","Sister","Other"];
+const STATES=["Andhra Pradesh","Assam","Bihar","Delhi","Gujarat","Haryana","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Odisha","Punjab","Rajasthan","Tamil Nadu","Telangana","Uttar Pradesh","West Bengal","Other state or UT"];
+const EDU=["Below 10th","10th pass","12th pass","Graduate","Postgraduate","Professional degree"];
+const OCC=["Salaried","Self-employed or business","Professional (doctor, lawyer, CA)","Homemaker","Student","Retired","Other"];
+const DET="Give complete details, including dates, duration and treatment, and the names and addresses of the doctors.";
+const LIFE=[["S01","Do you currently smoke, or did you smoke, more than 10 cigarettes or bidis a day, or 5 pouches of gutkha or chewable tobacco a day?","What do you use, how much a day, and since when?"],
+ ["S02","Have any of your immediate family members been diagnosed with or died from heart attack, coronary artery disease, cancer, diabetes or stroke before age 60?","Give the relation, the condition and the age at diagnosis or death."],
+ ["S03","Do you drink, or did you drink, more than 90 ml or 3 pegs of hard liquor, or 2 glasses of beer or wine, a day?","What do you drink, how much a day, and since when?"],
+ ["S04","Do you use narcotic substances or addictive drugs?",DET],
+ ["S05","Do you have existing insurance cover?","Give the insurer, the sum assured and the policy number."],
+ ["S06","Have you ever been convicted of a criminal offence, or is any criminal case or charge pending against you?","Give the offence or charge, the date and where it stands."],
+ ["S08","Do you engage in any hazardous or dangerous occupation or hobby, such as paragliding, mountaineering, deep sea diving, motor racing or bungee jumping?","Give the occupation or the activity, and how often."]];
+const MED=[["S07A","(a) Chest pain, heart attack, heart valve disorder or any other heart disease?"],["S07B","(b) Diabetes or hypertension?"],["S07C","(c) Cancer, tumour, growth or cyst?"],["S07D","(d) Stroke, paralysis, epilepsy, or a disorder of the brain or nervous system, or any psychiatric or mental disorder?"],["S07E","(e) Disorders of muscle, bones or joints, arthritis or rheumatic disorders, any physical disability or congenital defect?"],["S07F","(f) Respiratory disorders, blood disorders (anaemia) or endocrine disorders?"],["S07G","(g) Disorders of the digestive system, pancreas, stomach, intestine, gall bladder, liver, kidney or urinary tract?"],["S07H","(h) Hepatitis B or C, HIV or any other sexually transmitted disease?"],["S07I","(i) Any other illness or impairment not mentioned above?"]];
+const S09=["S09","Are you pregnant, or have you ever suffered or are you suffering from, or undergone any investigation or treatment, received medical advice or consulted a physician for, any gynaecological complication such as miscarriage, disorder of the cervix, uterus, ovaries or breasts, breast lump or cyst, or fibrocystic disease?",DET];
+const ALLQ=[...LIFE.map(q=>q[0]),...MED.map(q=>q[0]),"S09"];
+let st={},jr=null,scr="pick",fromReview=false,errs=[],fe="",tries=3,rs=0,tm;
+const rsHtml=()=>rs>0?`Send a new code in ${rs} s.`:`<button type="button" class="link" data-act="resend">Send a new code</button>`;
+function startRs(){rs=60;clearInterval(tm);tm=setInterval(()=>{rs--;const el=document.getElementById("resend");if(el)el.innerHTML=rsHtml();if(rs<=0)clearInterval(tm)},1000)}
+const feHtml=()=>fe?`<div class="alert danger" role="alert" id="fe">${fe}</div>`:"";
+const lock=()=>tries<=0?" disabled":"";
+const app=document.getElementById("app");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const v=k=>st[k]??"";
+const opt=(list,sel,ph)=>(ph?`<option value="">${ph}</option>`:"")+list.map(o=>`<option${o==sel?" selected":""}>${esc(o)}</option>`).join("");
+const inp=(k,label,o={})=>`<div class="field"><label for="${k}">${label}${o.opt?' <span class="opt">(optional)</span>':""}</label>${o.hint?`<span class="hint">${o.hint}</span>`:""}${o.pre?`<div class="affix">${o.pre}<input type="text" id="${k}" data-k="${k}" value="${esc(v(k))}" ${o.attr||""}${o.opt?"":" required"}></div>`:`<input type="${o.type||"text"}" id="${k}" data-k="${k}" value="${esc(v(k))}" ${o.attr||""}${o.opt?"":" required"}>`}</div>`;
+const CHEV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const sel=(k,label,list)=>`<div class="field"><label id="${k}_l" for="${k}">${label}</label><div class="dsel"><button type="button" class="dsel-t" id="${k}" data-sel="${k}" value="${esc(v(k))}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${k}_l ${k}" required><span class="${v(k)?"":"ph"}">${esc(v(k)||"Select")}</span>${CHEV}</button><ul class="dsel-m" role="listbox" id="${k}_m" aria-labelledby="${k}_l" hidden>${list.map(o=>`<li role="option" tabindex="-1" data-k="${k}" data-v="${esc(o)}" aria-selected="${o==v(k)}">${esc(o)}${o==v(k)?CHECK:""}</li>`).join("")}</ul></div></div>`;
+function closeSel(){app.querySelectorAll(".dsel-m:not([hidden])").forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false")})}
+function openSel(t){closeSel();const m=t.nextElementSibling;m.hidden=false;t.setAttribute("aria-expanded","true");(m.querySelector('[aria-selected=true]')||m.firstElementChild).focus()}
+function pickSel(li){st[li.dataset.k]=li.dataset.v;closeSel();render(li.dataset.k)}
+const radios=(k,label,list,cls="")=>`<fieldset><legend>${label}</legend><div class="radios ${cls}">${list.map(o=>`<label><input type="radio" name="${k}" data-k="${k}" value="${esc(o)}"${v(k)==o?" checked":""} required>${esc(o)}</label>`).join("")}</div></fieldset>`;
+const dob=(p,label,hint)=>`<fieldset><legend>${label}</legend>${hint?`<div class="hint" style="margin-top:4px">${hint}</div>`:""}<div class="dob" style="margin-top:8px"><label>Day<input type="text" inputmode="numeric" maxlength="2" id="${p}_d" data-k="${p}_d" value="${esc(v(p+"_d"))}" required pattern="0?[1-9]|[12][0-9]|3[01]"${p=="me"?lock():""}></label><label>Month<input type="text" inputmode="numeric" maxlength="2" id="${p}_m" data-k="${p}_m" value="${esc(v(p+"_m"))}" required pattern="0?[1-9]|1[0-2]"${p=="me"?lock():""}></label><label>Year<input type="text" inputmode="numeric" maxlength="4" id="${p}_y" data-k="${p}_y" value="${esc(v(p+"_y"))}" required pattern="(19|20)[0-9]{2}"${p=="me"?lock():""}></label></div></fieldset>`;
+const age=p=>{const y=+v(p+"_y"),m=+v(p+"_m"),d=+v(p+"_d");if(!y||!m||!d)return null;let a=TODAY.getFullYear()-y;if(TODAY.getMonth()+1<m||(TODAY.getMonth()+1==m&&TODAY.getDate()<d))a--;return a};
+const yn=(k,f)=>`<div class="yn" role="radiogroup">${["Yes","No"].map(o=>`<label><input type="radio" name="${k}" data-k="${k}" value="${o}"${v(k)==o?" checked":""} required>${o}</label>`).join("")}</div>`;
+function question(k,text,follow,extra=""){
+ let ctl;
+ if(v(k)=="lender")ctl=`<div><div class="sm muted" style="margin-bottom:6px">Your lender recorded: <b>No</b></div><div class="lender"><button type="button" class="btn" data-act="confirm" data-q="${k}">Confirm</button><button type="button" class="btn" data-act="change" data-q="${k}">Change</button></div></div>`;
+ else if(v(k+"_conf"))ctl=`<div class="lender"><span>You confirmed: <b>No</b></span><button type="button" class="link" data-act="change" data-q="${k}">Change</button></div>`;
+ else ctl=yn(k);
+ const fu=v(k)=="Yes"?`<div class="follow">${extra}<div class="field"><label for="${k}_f">${follow}</label><textarea id="${k}_f" data-k="${k}_f" required>${esc(v(k+"_f"))}</textarea></div></div>`:"";
+ return `<div class="q" id="q_${k}"><div class="q-row"><div>${text}</div>${ctl}</div>${fu}</div>`;
+}
+const stepIdx=()=>scr=="review"?STEPS.length:STEPS.findIndex(s=>s[0]==scr);
+function shell(inner){
+ const i=stepIdx();
+ const list=STEPS.map((s,n)=>`<li class="${n==i?"cur":n<i?"done":""}"><b>${n<i?"✓":n+1}</b>${s[1]}</li>`).join("")+`<li class="${scr=="review"?"cur":""}"><b>${STEPS.length+1}</b>Review and sign</li>`;
+ const err=errs.length?`<div class="alert danger" role="alert" tabindex="-1" id="errsum"><b>Answer these before you go on:</b><ul>${errs.map(e=>`<li><a href="#${e[0]}" data-focus="${e[0]}">${esc(e[1])}</a></li>`).join("")}</ul></div>`:"";
+ return `<div class="layout"><ol class="steps" aria-label="Steps">${list}</ol><div>${i>=0&&i<STEPS.length?`<div class="mob sm muted">Step ${i+1} of ${STEPS.length}: ${STEPS[i][1]}<div class="bar">${STEPS.map((s,n)=>`<i class="${n<=i?"on":""}"></i>`).join("")}</div></div>`:""}${err}<form id="f" novalidate>${inner}</form></div></div>`;
+}
+const nav=(next="Next")=>`<div class="actions"><button type="button" class="btn" data-act="back">Back</button><button class="btn pri">${fromReview?"Save and return to review":next}</button></div>`;
+const R={
+pick:()=>`<div class="narrow" style="max-width:960px"><p class="sm muted">Internal demo. Customers open their own journey from the SMS link.</p><h1>Choose a journey</h1><div class="jgrid" style="margin-top:16px">${J.map((j,i)=>`<button class="jcard" data-act="start" data-j="${i}"><span class="n">Journey ${j.n}</span><strong style="font-size:18px">${j.t}</strong><span class="muted">${j.d}</span></button>`).join("")}</div></div>`,
+landing:()=>`<div class="narrow"><h1>Your insurance enrolment form</h1><div class="card"><dl><div><dt>Lender</dt><dd>Mock Party party-smoke-mph</dd></div><div><dt>What this is for</dt><dd>Health declaration for your loan insurance</dd></div><div><dt>We'll send a code to</dt><dd>XXXXXX3038</dd></div></dl></div><p class="sm muted">This link works until 3 Dec 2026, 2:28 pm IST.</p><p style="margin-top:16px;text-align:center"><button class="link danger" data-act="notmine">This is not my loan</button></p><div class="actions"><button class="btn pri block" data-act="go" data-to="otp">Send code</button></div></div>`,
+otp:(sign)=>`<div class="narrow"><h1>${sign?"Sign with the code we sent":"Enter the code we sent"}</h1><p class="muted">We sent a 6-digit code to XXXXXX3038.</p>${feHtml()}<form id="f" novalidate><div class="otp" role="group" aria-label="6-digit code">${[0,1,2,3,4,5].map(i=>`<input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" ${i==0?'autocomplete="one-time-code"':""} aria-label="Digit ${i+1}" class="od" id="od${i}" data-k="od${i}" value="${esc(v("od"+i))}"${fe?' aria-invalid="true"':""}${lock()}>`).join("")}</div><p class="sm muted" style="margin-top:8px">${tries==3?"You have 3 tries. ":""}<span id="resend">${rsHtml()}</span></p><p class="sm muted">Demo code: ${CODE}</p><div class="actions"><button class="btn pri block"${lock()}>${sign?"Sign":"Verify"}</button></div></form></div>`,
+dob:()=>`<div class="narrow"><h1>Your date of birth</h1><p class="muted">We check it against your lender's records.</p>${feHtml()}<form id="f" novalidate>${dob("me","Date of birth","For example, 12 04 1988")}<p class="sm muted">${tries==3?"You have 3 tries. ":""}Demo: ${ME.join(" ")}</p><div class="actions"><button class="btn pri block"${lock()}>Continue</button></div></form></div>`,
+privacy:()=>`<div class="narrow"><h1>Privacy notice</h1><div class="card"><p class="muted" style="margin:0">PLACEHOLDER: compliance to replace.</p></div><form id="f" novalidate><label class="check"><input type="checkbox" data-k="privacy" id="privacy" ${v("privacy")?"checked":""} required>I have read this notice</label>${errs.length?`<p class="err">Tick the box to continue.</p>`:""}<div class="actions"><button class="btn pri block">Continue</button></div></form></div>`,
+loan:()=>{const g=(t,id,rows)=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">${t}</h3><button type="button" class="link sm" data-act="wrong" data-g="${id}">Something looks wrong</button></div><dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>${v("open_"+id)?`<div class="field" style="margin:16px 0 0"><label for="wrong_${id}">What's wrong? <span class="opt">(we'll check it with your lender)</span></label><textarea id="wrong_${id}" data-k="wrong_${id}">${esc(v("wrong_"+id))}</textarea></div>`:""}</div>`;
+ return shell(`<h1>Your loan and cover</h1><p class="muted">Your lender filled these in. Check them, then answer one question.</p><div class="card">${radios("otherCover","Are you already covered under another policy of Bharti AXA Life?",["Yes","No"])}</div>
+ <div class="grid" style="column-gap:16px">${g("Cover","cover",[["Product","PRODUCT-GCL-2026"],["Type of coverage","Single life"],["Cover type","Reducing"],["Cover term","240 months"],["Sum assured","₹15,00,000"]])}${g("Loan","loan",[["Lender","Mock Party party-smoke-mph"],["Loan type","Home loan"],["Loan amount","₹15,00,000"],["Loan account","XXXXXXXXXX8F58"],["Tenure","240 months"],["Interest rate","8.5% a year"],["First disbursement","01 Dec 2026"],["Moratorium","0 months"]])}</div>
+ ${g("Premium","prem",[["Total premium","₹8,850.00"],["of which GST","₹1,350.00"],["Paid by","Your lender"]])}
+ <div class="actions"><button type="button" class="link danger" data-act="nocover">I do not want this cover</button><button class="btn pri">${fromReview?"Save and return to review":"Next"}</button></div>`)},
+you:()=>shell(`<h1>About you</h1><div class="card"><h3>From your lender</h3><dl><div><dt>Name</dt><dd>Anita Verma</dd></div><div><dt>Date of birth</dt><dd>12 Apr 1988</dd></div><div><dt>Gender</dt><dd>Female</dd></div><div><dt>PAN</dt><dd>XXXXX2821X</dd></div><div><dt>Mobile</dt><dd>98765 23038</dd></div><div><dt>Your share of the loan</dt><dd>100% · Borrower</dd></div></dl></div>
+ <div class="card"><h3>Personal</h3><div class="grid">${inp("father","Father's name",{attr:'autocomplete="off"'})}${inp("pan","Type your PAN to confirm it",{hint:"10 characters, for example ABCDE1234F. Demo: "+PAN,attr:'maxlength="10" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" style="text-transform:uppercase" autocapitalize="characters"'})}</div>${v("pan").toUpperCase()==PAN?`<div class="alert ok sm" style="margin-top:-8px">PAN matches your lender's records.</div>`:""}
+ <div class="grid">${radios("nat","Nationality",["Indian","Other"])}${v("nat")=="Other"?inp("natCountry","Which country?"):sel("country","Country of residence",["India","Other"])}</div>${radios("marital","Marital status",["Single","Married","Widowed","Divorced"])}</div>
+ <div class="card"><h3>Address</h3>${inp("addr1","Address line 1",{attr:'autocomplete="address-line1"'})}${inp("addr2","Address line 2 or landmark",{opt:1,attr:'autocomplete="address-line2"'})}<div class="grid">${inp("pin","PIN code",{attr:'inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" autocomplete="postal-code"'})}${inp("city","City")}${sel("state","State",STATES)}</div></div>
+ <div class="card"><h3>Contact, work and income</h3><div class="grid">${inp("email","Email",{type:"email",opt:1,attr:'autocomplete="email"'})}${sel("edu","Education",EDU)}${sel("occ","Occupation",OCC)}${v("occ")=="Salaried"?inp("desig","Designation"):""}${v("occ")=="Self-employed or business"?inp("biz","Nature of business"):""}${inp("income","Gross annual income",{pre:"₹",attr:'inputmode="numeric"'})}</div></div>${nav()}`),
+nominee:()=>{let h="",tot=0;const n=+v("nomCount");
+ for(let i=0;i<n;i++){const p="nom"+i,a=age(p+"");tot+=+(v(p+"_share")||(n==1?100:0));
+  const warn=v(p+"_rel")=="Spouse"&&v("marital")!="Married"?`<div class="alert warn sm">You said you're ${v("marital").toLowerCase()}, but this nominee is your spouse. Check the relationship or <button type="button" class="link" data-act="goyou">change your marital status</button>. You can still go on.</div>`:"";
+  const minor=a!==null&&a<18;
+  h+=`<div class="nom"><div class="nom-h"><h3 style="margin:0">Nominee ${i+1}</h3>${i>0?`<button type="button" class="link danger sm" data-act="rmnom" data-i="${i}">Remove</button>`:""}</div>
+  <div class="grid">${inp(p+"_name","Full name")}${sel(p+"_rel","Relationship to you",REL)}</div>${warn}
+  <div class="grid">${dob(p,"Date of birth")}${radios(p+"_g","Gender",["Male","Female","Transgender"])}</div>
+  ${n>1?inp(p+"_share","Share (%)",{attr:'inputmode="numeric" maxlength="3"'}):""}
+  <label class="check" style="margin-bottom:8px"><input type="checkbox" data-k="${p}_same" ${v(p+"_same")?"checked":""}>Lives at the same address as me</label>${v(p+"_same")?"":inp(p+"_addr","Nominee's address")}
+  ${minor?`<div class="follow" style="margin-top:12px"><h3>Appointee (guardian)</h3><p class="sm muted">${esc(v(p+"_name")||"This nominee")} is under 18, so name an adult to receive the money for them. The appointee can't be a life insured on this loan.</p><div class="grid">${inp(p+"_appName","Appointee's full name")}${sel(p+"_appRel","Relationship to the nominee",REL)}</div>${dob(p+"_app","Appointee's date of birth","Must be 18 or older.")}</div>`:""}</div>`}
+ return shell(`<h1>Your nominee</h1><p class="muted">Who should receive the claim money if something happens to you.</p><div class="card">${h}${n<4?`<button type="button" class="btn" data-act="addnom">Add another nominee</button>`:""}${n>1?`<p class="total" style="margin:12px 0 0">Shares total: ${tot}%${tot!=100?' <span class="err">(must add up to 100%)</span>':""}</p>`:""}</div>${nav()}`)},
+health:()=>{const fem=true;
+ return shell(`<h1>Your health and lifestyle</h1><p class="muted">${ALLQ.length-(fem?0:1)} Yes or No questions. Where your lender already answered, confirm or change it.</p>
+ <div class="card"><div class="grid">${inp("height","Height (cm)",{hint:"100 to 230. 5 ft 6 in is 168 cm.",attr:'inputmode="numeric" maxlength="3"'})}${inp("weight","Weight (kg)",{hint:"25 to 250",attr:'inputmode="numeric" maxlength="3"'})}</div></div>
+ <div class="card"><h3>Lifestyle</h3>${LIFE.map(q=>question(...q)).join("")}</div>
+ <div class="card"><fieldset style="margin:0"><legend><h3 style="margin:0">Medical history</h3></legend><p class="stem">Have you ever suffered from, or are you suffering from, or been advised investigation, hospitalisation, surgery, treatment or medication for:</p>
+ ${MED.map(q=>question(q[0],q[1],DET,q[0]=="S07B"?`<fieldset><legend>Which one?</legend><div class="radios"><label class="check"><input type="checkbox" data-k="S07B_dia" ${v("S07B_dia")?"checked":""}>Diabetes</label><label class="check"><input type="checkbox" data-k="S07B_hyp" ${v("S07B_hyp")?"checked":""}>Hypertension</label></div></fieldset>`:"")).join("")}</fieldset></div>
+ ${fem?`<div class="card"><h3>For women</h3>${question(...S09)}</div>`:""}
+ <div class="card"><div class="field" style="margin:0"><label for="other">Any other disease or condition not listed above <span class="opt">(optional)</span></label><textarea id="other" data-k="other">${esc(v("other"))}</textarea></div></div>${nav()}`)},
+choices:()=>shell(`<h1>Your choices</h1><div class="card"><label class="check" style="margin-bottom:12px"><input type="checkbox" data-k="consent1" id="consent1" ${v("consent1")?"checked":""} required><span>PLACEHOLDER, compliance to replace: I agree to my information, including my health information, being used and shared for underwriting and claims, and with reinsurers, TPAs, my lender and regulators.</span></label><label class="check"><input type="checkbox" data-k="consent2" ${v("consent2")?"checked":""}><span>PLACEHOLDER, compliance to replace (scheme-specific): I authorise the insurer to pay a claim to my lender first, towards my outstanding loan. <span class="opt">(optional)</span></span></label></div>
+ <div class="card">${radios("post","How should we send your policy?",["Email only","Email and a printed copy by post"])}</div>${nav("Review")}`),
+review:()=>{const sec=(t,to,rows)=>`<details class="sec"${innerWidth>=1024?" open":""}><summary>${t}<button type="button" class="btn" style="min-height:32px;min-width:0;padding:4px 14px" data-act="edit" data-to="${to}">Edit</button></summary><div class="body"><dl style="display:block">${rows.filter(r=>r[1]!=="").map(r=>`<div class="ans"><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl></div></details>`;
+ const d=p=>`${v(p+"_d")}/${v(p+"_m")}/${v(p+"_y")}`;const ans=k=>v(k)=="lender"?"No (lender, not confirmed)":v(k+"_conf")?"No (confirmed)":v(k);
+ const noms=[];for(let i=0;i<+v("nomCount");i++){const p="nom"+i;noms.push([`Nominee ${i+1}`,`${v(p+"_name")}, ${v(p+"_rel")}, born ${d(p)}`]);if(age(p)<18)noms.push(["Appointee",`${v(p+"_appName")}, ${v(p+"_appRel")}, born ${d(p+"_app")}`])}
+ const hq=[...LIFE,...MED,S09].flatMap(q=>[[q[1],ans(q[0])],...(v(q[0])=="Yes"?[["Details",v(q[0]+"_f")]]:[])]);
+ return shell(`<h1>Check your answers</h1>${st._chg?"":`<div class="alert ok">You didn't change anything from your lender's details.</div>`}
+ ${sec("Loan and cover","loan",[["Already covered by another Bharti AXA Life policy?",v("otherCover")]])}
+ ${sec("About you","you",[["Father's name",v("father")],["Marital status",v("marital")],["Address",[v("addr1"),v("addr2"),v("city"),v("state"),v("pin")].filter(Boolean).join(", ")],["Email",v("email")],["Occupation",v("occ")],["Gross annual income","₹"+v("income")]])}
+ ${sec("Nominee","nominee",noms)}${sec("Health","health",[["Height and weight",`${v("height")} cm, ${v("weight")} kg`],...hq,["Any other condition",v("other")]])}
+ ${sec("Choices","choices",[["Information use",v("consent1")?"Agreed":"Not agreed"],["Claim paid to lender first",v("consent2")?"Agreed":"Not agreed"],["Policy sent by",v("post")]])}
+ <div class="card"><h3>Declaration</h3><p class="muted">PLACEHOLDER, compliance to replace: the Declaration of Enrolment of the long form (G-01), section 45 wording kept.</p><ul class="muted" style="margin:0 0 12px;padding-left:18px"><li>Insurance is optional. Taking it or not has no bearing on your loan.</li><li>I read this form in English.</li><li>PLACEHOLDER: audit clause on the credit account statement (G-11).</li><li>PLACEHOLDER: sections 41 and 45 of the Insurance Act, 1938 (G-12).</li></ul><label class="check"><input type="checkbox" data-k="decl" id="decl" ${v("decl")?"checked":""} required>I have read and agree</label></div>
+ <div class="actions"><button type="button" class="link danger" data-act="nocover">I do not want this cover</button><button class="btn pri">Sign with code</button></div>`)},
+done:()=>`<div class="narrow"><div class="alert ok"><b>Your form is signed</b></div><div class="card"><dl><div><dt>Reference</dt><dd>MEF-000251</dd></div><div><dt>Signed on</dt><dd>2 Dec 2026, 2:29 pm IST</dd></div></dl></div><h2>What happens next</h2><p>We'll send you an SMS with this reference. If we need to check any of your answers, our team will call you. Your lender will be told when your cover starts.</p><div class="actions"><button class="btn pri block">Download your signed copy</button></div></div>`
+};
+R.sign=()=>R.otp(true);
+const ORDER=["landing","otp","dob","privacy",...STEPS.map(s=>s[0]),"review","sign","done"];
+function render(focusId){
+ app.innerHTML=R[scr]();
+ if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{const n=el.value.length;el.setSelectionRange(n,n)}catch(_){}}}
+}
+function go(to){errs=[];fe="";if(["otp","sign","dob"].includes(to)){tries=3;[0,1,2,3,4,5].forEach(i=>st["od"+i]="")}if(to=="otp"||to=="sign")startRs();scr=to;render();scrollTo(0,0);const h=app.querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function labelOf(el){const q=el.closest(".q");if(q)return q.querySelector(".q-row>div").textContent.trim().slice(0,80);const f=el.closest(".field,fieldset");if(!f)return el.closest("label")?.textContent.trim().slice(0,60)||"This field";const l=f.querySelector("label,legend");return (el.closest(".dob")?f.querySelector("legend").textContent:l.textContent).replace("(optional)","").trim()}
+function validate(){
+ errs=[];const seen=new Set();
+ app.querySelectorAll("#f [required]").forEach(el=>{let bad;if(el.type=="radio"){if(seen.has(el.name))return;seen.add(el.name);bad=!app.querySelector(`[name="${el.name}"]:checked`)}else if(el.type=="checkbox")bad=!el.checked;else bad=!el.value.trim()||!el.checkValidity();
+  el.setAttribute("aria-invalid",bad);if(bad){const id=el.id||el.name;const t=labelOf(el);if(!errs.some(e=>e[1]==t))errs.push([id,t])}});
+ ALLQ.forEach(k=>{if(v(k)=="lender"&&app.querySelector("#q_"+k))errs.push(["q_"+k,"Confirm or change: "+[...LIFE,...MED].find(q=>q[0]==k)[1].slice(0,70)+"…"])});
+ const bad=(id,t)=>{const el=document.getElementById(id);el&&el.setAttribute("aria-invalid","true");if(!errs.some(e=>e[0]==id))errs.push([id,t])};
+ if(scr=="you"&&v("pan").length==10&&v("pan").toUpperCase()!=PAN)bad("pan","PAN doesn't match your lender's records");
+ if(scr=="health"){if(v("height")&&!(+v("height")>=100&&+v("height")<=230))bad("height","Height must be 100 to 230 cm");if(v("weight")&&!(+v("weight")>=25&&+v("weight")<=250))bad("weight","Weight must be 25 to 250 kg")}
+ if(scr=="nominee")for(let i=0;i<+v("nomCount");i++){const a=age("nom"+i),aa=age("nom"+i+"_app");if(a!==null&&a<0)bad("nom"+i+"_y","Nominee "+(i+1)+": date of birth can't be in the future");if(a!==null&&a<18&&aa!==null&&aa<18)bad("nom"+i+"_app_y","Appointee must be 18 or older")}
+ if(scr=="nominee"&&+v("nomCount")>1){let t=0;for(let i=0;i<+v("nomCount");i++)t+=+v("nom"+i+"_share");if(t!=100)errs.push(["nom0_share","Nominee shares must add up to 100%"])}
+ return !errs.length;
+}
+app.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;
+ if(e.target.type=="checkbox")st[k]=e.target.checked;else if(e.target.type!="radio")st[k]=e.target.value;
+ if(e.target.classList.contains("od")&&e.target.value&&e.target.nextElementSibling)e.target.nextElementSibling.focus();
+ if(["pan"].includes(k)||k.match(/_(d|m|y|share)$/))render(e.target.id)});
+app.addEventListener("keydown",e=>{if(e.target.classList.contains("od")&&e.key=="Backspace"&&!e.target.value&&e.target.previousElementSibling){e.preventDefault();const pv=e.target.previousElementSibling;pv.value="";st[pv.dataset.k]="";pv.focus();return}
+ const t=e.target.closest(".dsel-t");if(t&&["ArrowDown","ArrowUp","Enter"," "].includes(e.key)){e.preventDefault();openSel(t);return}
+ const li=e.target.closest(".dsel-m li");if(!li)return;const m=li.parentElement;
+ if(e.key=="ArrowDown"){e.preventDefault();(li.nextElementSibling||li).focus()}else if(e.key=="ArrowUp"){e.preventDefault();(li.previousElementSibling||li).focus()}
+ else if(e.key=="Home"){e.preventDefault();m.firstElementChild.focus()}else if(e.key=="End"){e.preventDefault();m.lastElementChild.focus()}
+ else if(e.key=="Enter"||e.key==" "){e.preventDefault();pickSel(li)}else if(e.key=="Escape"||e.key=="Tab"){if(e.key=="Escape")e.preventDefault();closeSel();if(e.key=="Escape")m.previousElementSibling.focus()}
+ else if(e.key.length==1){const n=[...m.children].find(x=>x.textContent.toLowerCase().startsWith(e.key.toLowerCase()));n&&n.focus()}});
+document.addEventListener("click",e=>{if(!e.target.closest(".dsel"))closeSel()});
+app.addEventListener("paste",e=>{if(!e.target.classList.contains("od"))return;const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);if(d.length<2)return;e.preventDefault();app.querySelectorAll(".od").forEach((el,i)=>{el.value=d[i]||"";st[el.dataset.k]=el.value})});
+app.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type=="radio")st[k]=e.target.value;else if(e.target.type=="checkbox")st[k]=e.target.checked;else st[k]=e.target.value;if(e.target.tagName!="TEXTAREA"&&e.target.type!="text"&&e.target.type!="email")render(e.target.id||null)});
+app.addEventListener("submit",e=>{e.preventDefault();
+ if(scr=="otp"||scr=="sign"){const c=[0,1,2,3,4,5].map(i=>v("od"+i)).join("");
+  if(!/^\d{6}$/.test(c))fe="Enter all 6 digits of the code.";
+  else if(c!=CODE){tries--;[0,1,2,3,4,5].forEach(i=>st["od"+i]="");fe=tries>0?`That code isn't right. You have ${tries} ${tries==1?"try":"tries"} left.`:"That code isn't right, and you've used all 3 tries. Send a new code to try again."}
+  else fe="";
+  if(fe){render();const f=app.querySelector(".od:not(:disabled)");f?f.focus():document.getElementById("fe").focus();return}}
+ if(scr=="dob"&&validate()){if(ME.some((x,i)=>+x!=+v("me_"+"dmy"[i]))){tries--;fe=tries>0?`That doesn't match your lender's records. You have ${tries} ${tries==1?"try":"tries"} left.`:"That doesn't match your lender's records, and you've used all 3 tries. Use Need help to ask for a call back.";render();(app.querySelector("#me_d:not(:disabled)")||document.getElementById("fe")).focus();return}fe=""}
+ if(!validate()){render();const s=document.getElementById("errsum");if(s){s.focus();s.scrollIntoView({block:"center"})}else{const f=app.querySelector("[aria-invalid=true]");f&&f.focus()}return}
+ if(fromReview&&STEPS.some(s=>s[0]==scr)){fromReview=false;return go("review")}
+ go(ORDER[ORDER.indexOf(scr)+1])});
+app.addEventListener("click",e=>{const t=e.target.closest(".dsel-t");if(t){t.getAttribute("aria-expanded")=="true"?closeSel():openSel(t);return}const li=e.target.closest(".dsel-m li");if(li){pickSel(li);return}const fl=e.target.closest("[data-focus]");if(fl){e.preventDefault();const el=document.getElementById(fl.dataset.focus)||app.querySelector(`[name="${fl.dataset.focus}"]`);el&&(el.scrollIntoView({block:"center"}),el.focus&&el.focus());return}
+ const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a=="start"){jr=J[+b.dataset.j];st={...BASE,...jr.s};fromReview=false;go("landing")}
+ else if(a=="go")go(b.dataset.to);
+ else if(a=="back"){const i=ORDER.indexOf(scr);go(fromReview?"review":ORDER[i-1]);fromReview=false}
+ else if(a=="confirm"){e.preventDefault();st[b.dataset.q]="No";st[b.dataset.q+"_conf"]=true;render()}
+ else if(a=="change"){e.preventDefault();st._chg=true;st[b.dataset.q]="";st[b.dataset.q+"_conf"]=false;render();app.querySelector(`[name="${b.dataset.q}"]`)?.focus()}
+  else if(a=="wrong"){const k="open_"+b.dataset.g;st[k]=!st[k];render("wrong_"+b.dataset.g)}
+ else if(a=="addnom"){const n=+v("nomCount");st.nomCount=n+1;render("nom"+n+"_name")}
+ else if(a=="rmnom"){const i=+b.dataset.i,n=+v("nomCount");for(let j=i;j<n-1;j++)Object.keys(st).filter(k=>k.startsWith("nom"+(j+1)+"_")).forEach(k=>st[k.replace("nom"+(j+1)+"_","nom"+j+"_")]=st[k]);Object.keys(st).filter(k=>k.startsWith("nom"+(n-1)+"_")).forEach(k=>delete st[k]);st.nomCount=n-1;if(n-1==1)st.nom0_share="100";render()}
+ else if(a=="goyou"){fromReview=false;go("you");setTimeout(()=>app.querySelector('[name="marital"]')?.focus(),0)}
+ else if(a=="edit"){e.preventDefault();fromReview=true;go(b.dataset.to)}
+ else if(a=="resend"){tries=3;fe="";[0,1,2,3,4,5].forEach(i=>st["od"+i]="");startRs();render("od0")}
+ else if(a=="pickj"){jr=null;go("pick")}
+ else if(a=="nocover")ask("Don't want this cover?","We'll tell your lender you turned down the insurance. Your loan isn't affected. You can't undo this from the link.","Turn down cover");
+ else if(a=="notmine")ask("Not your loan?","We'll stop this form and our team will check the details with the lender.","Report it");
+});
+const dlg=document.getElementById("dlg");
+function ask(t,b,yes){document.getElementById("dlgT").textContent=t;document.getElementById("dlgB").textContent=b;document.getElementById("dlgYes").textContent=yes;try{dlg.showModal()}catch(_){dlg.setAttribute("open","")}}
+document.getElementById("dlgNo").onclick=()=>dlg.close();
+document.getElementById("dlgYes").onclick=()=>dlg.close();
+document.getElementById("help").onclick=()=>ask("Request a call back?","We'll call you on 98765 23038 within one working day. Your answers so far are saved.","Request a call");
+document.getElementById("home").onclick=e=>{e.preventDefault();jr=null;fromReview=false;go("pick")};
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>document.querySelectorAll("[data-lang]").forEach(x=>x.setAttribute("aria-pressed",x==b)));
+render();
+}
+</script>
+
+</body></html>
