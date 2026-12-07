@@ -261,10 +261,10 @@ dd{font-weight:600}
 .dobw>.docw{display:none}
 .dobw>.sheet{margin:0 auto;padding:0;background:none;border-radius:0;width:100%;flex:none}
 @media(min-width:720px){
- body:not(.split) .tlogo,body.stepscr .tlogo{display:flex}
+ .tlogo{display:flex}
  header.top .l{gap:24px}
  body.stepscr header .hback{display:none}
- body:not(.split):not(.stepscr) header.top .l:has(.tlogo)+.c .brand{display:none}
+ header.top:has(.tlogo) .c .brand{display:none}
  .layout>div:last-child,.narrow,.paperwrap{max-width:672px;margin-inline:auto;width:100%}
  .actions.stepnav .prevb{display:inline-flex}
  .actions.stepnav .btn{width:auto;flex:none;min-width:140px}
@@ -274,6 +274,7 @@ dd{font-weight:600}
  body.split{background:linear-gradient(90deg,var(--bg) 50%,var(--bg-subtle) 50%)}
  body.split header.top{background:transparent}
  body.split .tlogo{display:flex}
+ body.split header.top{grid-template-columns:1fr auto}
  body.split header.top .c{display:none}
  body.split main{max-width:none;padding-top:0}
  body.split .paperwrap{max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:128px;align-items:center;flex:1}
@@ -283,6 +284,7 @@ dd{font-weight:600}
  body.split .paperwrap>.sheet:has(.num) .btn{align-self:stretch}
  body.split .paperwrap>.sheet .actions{position:static;box-shadow:none;clip-path:none;padding:0;margin-top:8px!important}
 }
+h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible{outline:none}
 </style>
 
 <header class="top gut" id="hdr"></header>
