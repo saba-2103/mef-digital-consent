@@ -265,9 +265,12 @@ dd{font-weight:600}
  header.top .l{gap:24px}
  body.stepscr header .hback{display:none}
  header.top:has(.tlogo) .c .brand{display:none}
- .layout>div:last-child,.narrow,.paperwrap{max-width:672px;margin-inline:auto;width:100%}
+ main#app .layout>div:last-child,main#app .narrow,main#app .paperwrap{max-width:672px;margin-inline:auto;width:100%}
  .actions.stepnav .prevb{display:inline-flex}
  .actions.stepnav .btn{width:auto;flex:none;min-width:140px}
+ main#app .paperwrap.donew{max-width:384px}
+ .donew .docw{width:100%}
+ .donew .actions{box-shadow:none;clip-path:none}
 }
 @media(min-width:1024px){
  .layout{grid-template-columns:256px minmax(0,672px);column-gap:48px;justify-content:center}
@@ -277,7 +280,7 @@ dd{font-weight:600}
  body.split header.top{grid-template-columns:1fr auto}
  body.split header.top .c{display:none}
  body.split main{max-width:none;padding-top:0}
- body.split .paperwrap{max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:128px;align-items:center;flex:1}
+ body.split main#app .paperwrap{max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:128px;align-items:center;flex:1}
  body.split .paperwrap>.docw{grid-column:2;grid-row:1;display:block;margin:auto}
  body.split .paperwrap>.sheet{grid-column:1;grid-row:1;width:100%;max-width:512px;margin:auto;background:var(--bg);padding:20px}
  body.split .paperwrap>.sheet:has(.num){text-align:center;align-items:center}
@@ -694,7 +697,7 @@ review:()=>{const sec=(t,to,rows)=>`<div class="card"><div class="sech"><h3>${t}
  ${sec("Choices","choices",[["Information use",v("consent1")?"Agreed":"Not agreed"],["Claim paid to lender first",v("consent2")?"Agreed":"Not agreed"],["Policy sent by",v("post")]])}
  <div class="card"><h3>Declaration</h3><p class="muted">PLACEHOLDER, compliance to replace: the Declaration of Enrolment of the long form (G-01), section 45 wording kept.</p><ul class="muted" style="margin:0 0 12px;padding-left:18px"><li>Insurance is optional. Taking it or not has no bearing on your loan.</li><li>I read this form in English.</li><li>PLACEHOLDER: audit clause on the credit account statement (G-11).</li><li>PLACEHOLDER: sections 41 and 45 of the Insurance Act, 1938 (G-12).</li></ul><label class="check"><input type="checkbox" data-k="decl" id="decl" ${v("decl")?"checked":""} required><span>I have read and agree${REQ}</span></label></div>
  ${OPT}${PWR}<div class="actions stepnav">${PREV}<button class="btn pri block">Sign with Code${ARW}</button></div>`)},
-done:()=>`<div class="paperwrap"><div class="dhead"><h1>${CCHK}Your form is signed</h1><p class="xs muted">Reference MEF-000251 · 7 Dec 2026, 1:15 pm IST</p></div>${doc(1)}<ul class="ticks"><li>${CCHK}<span>We'll SMS you this reference.</span></li><li>${CCHK}<span>If we need to check any answers, our team will call you.</span></li><li>${CCHK}<span>Your lender will be told when your cover starts.</span></li></ul><div class="actions"><button class="btn pri block">Download Your Signed Copy</button></div></div>`
+done:()=>`<div class="paperwrap donew"><div class="dhead"><h1>${CCHK}Your form is signed</h1><p class="xs muted">Reference MEF-000251 · 7 Dec 2026, 1:15 pm IST</p></div>${doc(1)}<ul class="ticks"><li>${CCHK}<span>We'll SMS you this reference.</span></li><li>${CCHK}<span>If we need to check any answers, our team will call you.</span></li><li>${CCHK}<span>Your lender will be told when your cover starts.</span></li></ul><div class="actions"><button class="btn pri block">Download Your Signed Copy</button></div></div>`
 };
 R.sign=()=>R.otp(true);R.signing=()=>`<div class="signing"><h1>${SPIN}Signing, please wait</h1>${doc("s")}${PWR}</div>`;
 const ORDER=["landing","otp","dob","privacy",...STEPS.map(s=>s[0]),"review","sign","signing","done"];
