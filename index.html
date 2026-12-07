@@ -254,6 +254,35 @@ dd{font-weight:600}
 .dhead{text-align:center;margin:8px 0 16px}.dhead h1{display:inline-flex;align-items:center;gap:8px;color:var(--ok-fg);margin:0 0 4px}.dhead h1 svg{width:24px;height:24px}
 .ticks{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:10px}.ticks li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:20px}.ticks svg{flex:none;margin-top:2px}
 .xs{font-size:12px;line-height:16px}
+
+/* v5 responsive: tablet (>=720) and laptop (>=1024), per Figma rows 8411:13687 and 8412:15333 */
+.tlogo{display:none;align-items:center}
+.prevb{display:none}
+.dobw>.docw{display:none}
+.dobw>.sheet{margin:0 auto;padding:0;background:none;border-radius:0;width:100%;flex:none}
+@media(min-width:720px){
+ body:not(.split) .tlogo,body.stepscr .tlogo{display:flex}
+ header.top .l{gap:24px}
+ body.stepscr header .hback{display:none}
+ body:not(.split):not(.stepscr) header.top .l:has(.tlogo)+.c .brand{display:none}
+ .layout>div:last-child,.narrow,.paperwrap{max-width:672px;margin-inline:auto;width:100%}
+ .actions.stepnav .prevb{display:inline-flex}
+ .actions.stepnav .btn{width:auto;flex:none;min-width:140px}
+}
+@media(min-width:1024px){
+ .layout{grid-template-columns:256px minmax(0,672px);column-gap:48px;justify-content:center}
+ body.split{background:linear-gradient(90deg,var(--bg) 50%,var(--bg-subtle) 50%)}
+ body.split header.top{background:transparent}
+ body.split .tlogo{display:flex}
+ body.split header.top .c{display:none}
+ body.split main{max-width:none;padding-top:0}
+ body.split .paperwrap{max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:128px;align-items:center;flex:1}
+ body.split .paperwrap>.docw{grid-column:2;grid-row:1;display:block;margin:auto}
+ body.split .paperwrap>.sheet{grid-column:1;grid-row:1;width:100%;max-width:512px;margin:auto;background:var(--bg);padding:20px}
+ body.split .paperwrap>.sheet:has(.num){text-align:center;align-items:center}
+ body.split .paperwrap>.sheet:has(.num) .btn{align-self:stretch}
+ body.split .paperwrap>.sheet .actions{position:static;box-shadow:none;clip-path:none;padding:0;margin-top:8px!important}
+}
 </style>
 
 <header class="top gut" id="hdr"></header>
@@ -602,13 +631,14 @@ function shell(inner){
  const err=errs.length?`<div class="alert danger" role="alert" tabindex="-1" id="errsum"><b>Answer these before you go on:</b><ul>${errs.map(e=>`<li><a href="#${e[0]}" data-focus="${e[0]}">${esc(e[1])}</a></li>`).join("")}</ul></div>`:"";
  return `<div class="layout"><ol class="steps" aria-label="Steps">${list}</ol><div>${false?`<div class="mob sm muted">Step ${i+1} of ${STEPS.length}: ${STEPS[i][1]}<div class="bar">${STEPS.map((s,n)=>`<i class="${n<=i?"on":""}"></i>`).join("")}</div></div>`:""}<form id="f" novalidate>${inner}</form></div></div>`;
 }
-const nav=(next="Next")=>`${PWR}<div class="actions"><button class="btn pri block">${fromReview?"Save and Return to Review":next+ARW}</button></div>`;
+const PREV=`<button type="button" class="btn prevb" data-act="prev">${CHL}Previous</button>`;
+const nav=(next="Next")=>`${PWR}<div class="actions stepnav">${PREV}<button class="btn pri block">${fromReview?"Save and Return to Review":next+ARW}</button></div>`;
 const OPT=`<div class="optout"><button type="button" class="optbtn" data-act="nocover">I Do Not Want This Cover</button></div>`;
 const R={
 pick:()=>`<div class="narrow" style="max-width:960px"><p class="sm muted">Internal demo. Customers open their own journey from the SMS link.</p><h1>Choose a journey</h1><div class="jgrid" style="margin-top:16px">${J.map((j,i)=>`<button class="jcard" data-act="start" data-j="${i}"><span class="n">Journey ${j.n}</span><strong style="font-size:18px">${j.t}</strong><span class="muted">${j.d}</span></button>`).join("")}</div></div>`,
 landing:()=>`<div class="paperwrap">${doc()}<div class="sheet"><p class="sm muted">We'll send a 6-digit code to</p><p class="num">+91 XXXXXX3038</p><button class="btn pri block" data-act="go" data-to="otp">Send Code</button><button type="button" class="link plain" data-act="notmine">This Is Not My Loan</button></div></div>`,
 otp:(sign)=>`<div class="paperwrap">${doc()}<div class="sheet"><h1>${sign?"Sign with code":"Enter the 6-digit code"}</h1><p class="sm muted">Sent by SMS to +91 XXXXXX3038</p>${/^Try again/.test(fe)?"":feHtml()}<form id="f" novalidate><div class="otp" role="group" aria-label="6-digit code">${[0,1,2,3,4,5].map(i=>`<input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" ${i==0?'autocomplete="one-time-code"':""} aria-label="Digit ${i+1}" class="od" id="od${i}" data-k="od${i}" value="${esc(v("od"+i))}"${fe?' aria-invalid="true"':""}${lock()}>`).join("")}</div><div class="rs">${/^Try again/.test(fe)?`<span class="sm err" role="alert" id="fe">${fe}</span>`:`<span class="sm">Didn't receive code?</span>`}<span class="sm b" id="resend">${rsHtml()}</span></div><button class="btn pri block"${lock()}>${sign?"Sign":"Continue"}</button></form></div></div>`,
-dob:()=>`<div class="narrow"><h1>Your Date of Birth</h1><p class="muted">We check it against your lender's records.</p>${feHtml()}<form id="f" novalidate>${dob("me","Date of birth")}<div class="actions"><button class="btn pri block"${lock()}>Continue</button></div></form></div>`,
+dob:()=>`<div class="paperwrap dobw">${doc()}<div class="sheet narrow"><h1>Your Date of Birth</h1><p class="muted">We check it against your lender's records.</p>${feHtml()}<form id="f" novalidate>${dob("me","Date of birth")}<div class="actions"><button class="btn pri block"${lock()}>Continue</button></div></form></div></div>`,
 privacy:()=>`<div class="narrow" style="display:flex;flex-direction:column;flex:1;width:100%"><h1 class="center">Privacy notice</h1><form id="f" novalidate><div class="pbox" tabindex="0"><p>Placeholder text. Compliance to replace with the approved notice.</p><p>Bharti AXA Life Insurance collects the details in this form to assess your application for loan insurance, issue your cover and settle claims.</p><p>What we collect: your name, date of birth, contact details, address, PAN, nominee details, and your answers about your health and lifestyle.</p><p>How we use it: to check your eligibility, decide the terms of your cover, prevent fraud, and meet our legal duties.</p><p>Who we share it with: your lender, our reinsurers, third-party administrators, medical examiners and regulators, only as needed for these purposes.</p><p>How long we keep it: for as long as your cover lasts, and after that for as long as the law requires.</p><p>Your rights: you can ask to see or correct your information, or withdraw your consent, by calling 1800 1800.</p></div><label class="check"><input type="checkbox" data-k="privacy" id="privacy" ${v("privacy")?"checked":""} required><span>I have read this notice${REQ}</span></label><div class="actions"><button class="btn pri block">Continue</button></div></form></div>`,
 loan:()=>{const g=(t,id,rows)=>`<div class="card"><h3>${t}</h3><dl class="stack">${rows.map((r,j)=>{const w=id+j;return `<div><div class="wrow"><div><dt>${r[0]}</dt><dd>${r[1]}</dd></div><button type="button" class="wbtn" data-act="wrong" data-g="${w}" aria-expanded="${!!v("open_"+w)}">This Is Wrong</button></div>${v("open_"+w)?`<div class="field wbox"><label for="wrong_${w}">What's wrong? <span class="opt">(we'll check it with your lender)</span></label><textarea id="wrong_${w}" data-k="wrong_${w}">${esc(v("wrong_"+w))}</textarea></div>`:""}</div>`}).join("")}</dl></div>`;
  return shell(`<h1>Your loan and cover</h1><p class="muted">Your lender filled these in. Check them, then answer one question.</p><div class="card"><div class="q"><div class="q-row"><div>Are you already covered under another policy of Bharti AXA Life?${REQ}</div>${yn("otherCover")}</div></div></div>
@@ -653,7 +683,7 @@ review:()=>{const sec=(t,to,rows)=>`<div class="card"><div class="sech"><h3>${t}
  ${sec("Nominee","nominee",noms)}${sec("Health","health",[["Height and weight",`${v("height")} cm, ${v("weight")} kg`],...hq,["Any other condition",v("other")]])}
  ${sec("Choices","choices",[["Information use",v("consent1")?"Agreed":"Not agreed"],["Claim paid to lender first",v("consent2")?"Agreed":"Not agreed"],["Policy sent by",v("post")]])}
  <div class="card"><h3>Declaration</h3><p class="muted">PLACEHOLDER, compliance to replace: the Declaration of Enrolment of the long form (G-01), section 45 wording kept.</p><ul class="muted" style="margin:0 0 12px;padding-left:18px"><li>Insurance is optional. Taking it or not has no bearing on your loan.</li><li>I read this form in English.</li><li>PLACEHOLDER: audit clause on the credit account statement (G-11).</li><li>PLACEHOLDER: sections 41 and 45 of the Insurance Act, 1938 (G-12).</li></ul><label class="check"><input type="checkbox" data-k="decl" id="decl" ${v("decl")?"checked":""} required><span>I have read and agree${REQ}</span></label></div>
- ${OPT}${PWR}<div class="actions"><button class="btn pri block">Sign with Code${ARW}</button></div>`)},
+ ${OPT}${PWR}<div class="actions stepnav">${PREV}<button class="btn pri block">Sign with Code${ARW}</button></div>`)},
 done:()=>`<div class="paperwrap"><div class="dhead"><h1>${CCHK}Your form is signed</h1><p class="xs muted">Reference MEF-000251 · 7 Dec 2026, 1:15 pm IST</p></div>${doc(1)}<ul class="ticks"><li>${CCHK}<span>We'll SMS you this reference.</span></li><li>${CCHK}<span>If we need to check any answers, our team will call you.</span></li><li>${CCHK}<span>Your lender will be told when your cover starts.</span></li></ul><div class="actions"><button class="btn pri block">Download Your Signed Copy</button></div></div>`
 };
 R.sign=()=>R.otp(true);R.signing=()=>`<div class="signing"><h1>${SPIN}Signing, please wait</h1>${doc("s")}${PWR}</div>`;
@@ -711,7 +741,7 @@ app.addEventListener("keydown",e=>{if(e.target.classList.contains("od")&&e.key==
  else if(e.key.length==1){const n=[...m.children].find(x=>x.textContent.toLowerCase().startsWith(e.key.toLowerCase()));n&&n.focus()}});
 document.addEventListener("click",e=>{if(!e.target.closest(".dsel"))closeSel()});
 app.addEventListener("paste",e=>{if(!e.target.classList.contains("od"))return;const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);if(d.length<2)return;e.preventDefault();app.querySelectorAll(".od").forEach((el,i)=>{el.value=d[i]||"";st[el.dataset.k]=el.value})});
-app.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type=="radio"){const was=v(k),c=v(k+"_conf");if(LQ.has(k))st[k+"_conf"]=false;st[k]=e.target.value}else if(e.target.type=="checkbox")st[k]=e.target.checked;else st[k]=e.target.value;if(e.target.tagName!="TEXTAREA"&&e.target.type!="text"&&e.target.type!="email")render(e.target.id||null)});
+app.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type=="radio"){const was=v(k),c=v(k+"_conf");if(LQ.has(k))st[k+"_conf"]=false;st[k]=e.target.value;if(k=="nat"&&e.target.value=="Indian"&&!v("country"))st.country="India"}else if(e.target.type=="checkbox")st[k]=e.target.checked;else st[k]=e.target.value;if(e.target.tagName!="TEXTAREA"&&e.target.type!="text"&&e.target.type!="email")render(e.target.id||null)});
 app.addEventListener("submit",e=>{e.preventDefault();
  if(scr=="otp"||scr=="sign"){const c=[0,1,2,3,4,5].map(i=>v("od"+i)).join("");
   if(!/^\d{6}$/.test(c))fe="Enter all 6 digits of the code.";
@@ -738,6 +768,7 @@ app.addEventListener("click",e=>{const t=e.target.closest(".dsel-t");if(t){t.get
  else if(a=="resend"){tries=3;fe="";[0,1,2,3,4,5].forEach(i=>st["od"+i]="");startRs();render("od0")}
  else if(a=="pickj"){jr=null;go("pick")}
  else if(a=="nocover")ask("Don't want this cover?","We'll tell your lender you turned down the insurance. Your loan isn't affected. You can't undo this from the link.","Turn down cover");
+ else if(a=="prev")history.back();
  else if(a=="notmine")ask("Not your loan?","We'll stop this form and our team will check the details with the lender.","Report it");
 });
 const dlg=document.getElementById("dlg");
@@ -752,15 +783,15 @@ function hdr(){const i=stepIdx(),en=lang=="en";
  const tl=`<button class="icon-btn" type="button" data-h="${en?"hi":"en"}" aria-label="${en?"हिन्दी में पढ़ें":"Read in English"}" title="${en?"हिन्दी":"English"}">${TRANS}</button>`;
  const seg=`<span class="seg" role="group" aria-label="Language"><button type="button" data-h="en" aria-pressed="${en}">English</button><button type="button" data-h="hi" aria-pressed="${!en}">हिन्दी</button></span>`;
  const logo=`<a href="#" class="brand" data-h="home" aria-label="Bharti AXA Life, back to the first page">${LOGO}</a>`;
- const back=`<button type="button" class="link back" data-h="back">${CHL}Back</button>`;
+ const back=`<button type="button" class="link back" data-h="back">${CHL}Back</button>`;const tlg=`<span class="tlogo">${logo}</span>`;
  let l="",c="",r="";
  if(scr=="done"||scr=="signing"){c=logo}
   else if(["pick","landing"].includes(scr)){l=logo;r=seg+help}
- else if(scr=="otp"||scr=="sign"){l=back;r=tl+help}
- else if(i>=0){l=`<button class="icon-btn" type="button" data-h="back" aria-label="Back">${CHL}</button>`;c=`<div class="hstep">${scr=="review"?"Review and Sign":`${i+1}/${STEPS.length}: ${STEPS[i][1]}`}</div>${scr=="review"?"":`<div class="hbar" aria-hidden="true">${STEPS.map((s,n)=>`<i class="${n<=i?"on":""}"></i>`).join("")}</div>`}`;r=`<div class="menuw"><button class="icon-btn" type="button" data-h="menu" aria-haspopup="menu" aria-expanded="false" aria-label="More options">${DOTS}</button><div class="hmenu" role="menu" tabindex="-1" hidden><button type="button" role="menuitem" data-h="${en?"hi":"en"}">${en?"हिन्दी में पढ़ें":"Read in English"}</button><button type="button" role="menuitem" data-h="help">Need Help? Call Me Back</button></div></div>`}
- else {l=back;c=logo;r=tl+help}
+ else if(scr=="otp"||scr=="sign"){l=tlg+back;r=tl+help}
+ else if(i>=0){l=`<button class="icon-btn hback" type="button" data-h="back" aria-label="Back">${CHL}</button>`+tlg;c=`<div class="hstep">${scr=="review"?"Review and Sign":`${i+1}/${STEPS.length}: ${STEPS[i][1]}`}</div>${scr=="review"?"":`<div class="hbar" aria-hidden="true">${STEPS.map((s,n)=>`<i class="${n<=i?"on":""}"></i>`).join("")}</div>`}`;r=`<div class="menuw"><button class="icon-btn" type="button" data-h="menu" aria-haspopup="menu" aria-expanded="false" aria-label="More options">${DOTS}</button><div class="hmenu" role="menu" tabindex="-1" hidden><button type="button" role="menuitem" data-h="${en?"hi":"en"}">${en?"हिन्दी में पढ़ें":"Read in English"}</button><button type="button" role="menuitem" data-h="help">Need Help? Call Me Back</button></div></div>`}
+ else {l=tlg+back;c=logo;r=tl+help}
  H.innerHTML=`<div class="l">${l}</div><div class="c">${c}</div><div class="r">${r}</div>`;tr(H);
- document.body.classList.toggle("paper",["landing","otp","sign"].includes(scr));}
+ document.body.classList.toggle("paper",["landing","otp","sign"].includes(scr));document.body.classList.toggle("split",["landing","otp","sign","dob"].includes(scr));document.body.classList.toggle("stepscr",i>=0);}
 function setLang(l){lang=l;document.documentElement.lang=l;tr(dlg);const a=document.activeElement?.dataset?.h;render();const f=a&&H.querySelector(`[data-h="${a}"]`);f&&f.focus()}
 document.addEventListener("click",e=>{if(!e.target.closest(".menuw")){const m=H.querySelector(".hmenu:not([hidden])");if(m){m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false")}}});
 H.addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=b.dataset.h;
