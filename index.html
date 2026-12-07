@@ -659,7 +659,7 @@ done:()=>`<div class="paperwrap"><div class="dhead"><h1>${CCHK}Your form is sign
 R.sign=()=>R.otp(true);R.signing=()=>`<div class="signing"><h1>${SPIN}Signing, please wait</h1>${doc("s")}${PWR}</div>`;
 const ORDER=["landing","otp","dob","privacy",...STEPS.map(s=>s[0]),"review","sign","signing","done"];
 function render(focusId){
- hdr();app.innerHTML=R[scr]();tr(app);syncNext();
+ hdr();app.innerHTML=R[scr]();tr(app);syncNext();const sbr=document.getElementById("sharebar");if(sbr)sbr.style.top=-parseFloat(getComputedStyle(app).paddingTop)+"px";
  if(focusId){const el=document.getElementById(focusId);if(el){el.focus();try{const n=el.value.length;el.setSelectionRange(n,n)}catch(_){}}}
 }
 const HERO=["landing","otp","sign","signing","done"];let sgT;
